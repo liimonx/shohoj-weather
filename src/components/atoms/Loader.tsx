@@ -1,35 +1,30 @@
-import { Icon } from '@shohojdhara/atomix';
+import { Spinner } from '@shohojdhara/atomix';
 
 interface LoaderProps {
-  size?: 'small' | 'medium' | 'large';
-  color?: 'primary' | 'secondary' | 'white';
+  size?: 'sm' | 'md' | 'lg';
+  variant?: 'primary' | 'secondary' | 'light' | 'dark';
+  label?: string;
+  fullscreen?: boolean;
 }
 
-const sizeClasses = { 
-  small: 'u-text-sm', 
-  medium: 'u-text-base', 
-  large: 'u-text-lg' 
-};
-
-const iconSizeMap = { 
-  small: 16, 
-  medium: 24, 
-  large: 32 
-};
-
-export function Loader({ size = 'medium', color = 'primary' }: LoaderProps) {
+export function Loader({ 
+  size = 'md', 
+  variant = 'primary', 
+  label = 'Loading...',
+  fullscreen = false 
+}: LoaderProps) {
   return (
     <div
-      className="u-flex u-items-center u-justify-center u-gap-2"
+      className={`u-flex u-items-center u-justify-center u-gap-3 ${fullscreen ? 'u-fixed u-inset-0 u-z-modal u-bg-surface-opacity-80 u-backdrop-blur-sm' : ''}`}
       role="status"
-      aria-label="Loading"
+      aria-label={label}
     >
-      <Icon 
-        name="Spinner" 
-        size={iconSizeMap[size]}
-        className={`u-animate-spin ${sizeClasses[size]} u-text-${color}`}
+      <Spinner 
+        variant={variant}
+        size={size}
+        glass
       />
-      <span className="u-fs-sm u-opacity-70">Loading...</span>
+      {label && <span className="u-fs-sm u-opacity-70 u-font-medium">{label}</span>}
     </div>
   );
 }

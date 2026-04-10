@@ -32,7 +32,7 @@ export function useWeatherAnimation({
 
     const canvas = canvasRef.current;
     const width = window.innerWidth;
-    const height = 200;
+    const height = window.innerHeight;
     canvas.width = width;
     canvas.height = height;
 
@@ -124,7 +124,7 @@ export function useAtmosphericEffects({
 
     const canvas = canvasRef.current;
     canvas.width = window.innerWidth;
-    canvas.height = 200;
+    canvas.height = window.innerHeight;
 
     effects.forEach((effect) => {
       if (effect === 'clouds') {

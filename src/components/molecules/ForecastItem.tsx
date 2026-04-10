@@ -1,5 +1,6 @@
 import { WeatherIcon } from '@components/atoms/WeatherIcon';
 import { TemperatureDisplay } from '@components/atoms/TemperatureDisplay';
+import { Icon, Tooltip } from '@shohojdhara/atomix';
 
 interface HourlyForecast {
   time: string;
@@ -26,24 +27,63 @@ export function ForecastItem({ forecast, isNow = false }: ForecastItemProps) {
     ? `Precipitation probability: ${forecast.precipitation.probability}%` 
     : 'No precipitation expected';
 
+  const windLabel = `Wind speed: ${forecast.wind.speed} km/h, direction: ${forecast.wind.direction}`;
+  const humidityLabel = `Humidity: ${forecast.humidity}%`;
+
   return (
     <div 
-      className={`u-flex u-flex-column u-items-center u-gap-2 u-p-3 u-rounded ${isNow ? 'u-bg-primary-subtle u-border u-border-primary' : 'u-bg-surface-subtle'}`}
+      className={`u-flex u-flex-column u-items-center u-gap-3 u-p-3 u-rounded u-transition-all u-hover-translate-y-n1 u-cursor-pointer ${
+        isNow 
+          ? 'u-bg-primary-subtle u-border u-border-primary u-shadow-sm' 
+          : 'u-bg-surface-subtle u-hover-bg-surface-accent u-border u-border-transparent u-hover-border-surface-border'
+      }`}
       role="listitem"
-      aria-label={`Forecast for ${timeLabel}: ${forecast.description}, ${Math.round(forecast.temperature)}°C. ${precipLabel}`}
+      tabIndex={0}
+      aria-label={`Forecast for ${timeLabel}: ${forecast.description}, ${Math.round(forecast.temperature)}°C. ${precipLabel}. ${windLabel}. ${humidityLabel}`}
+      style={{ minWidth: '100px' }}
     >
-      <span className={`u-fs-sm ${isNow ? 'u-font-bold u-text-primary' : 'u-opacity-50'}`} aria-hidden="true">
-        {timeLabel}
-      </span>
-      <WeatherIcon 
-        condition={forecast.condition as any} 
-        size="small" 
-        animated={false} 
-      />
-      <span className="u-fs-xs u-text-primary" aria-hidden="true">
-        {forecast.precipitation.probability > 0 ? `${forecast.precipitation.probability}%` : '-'}
-      </span>
-      <TemperatureDisplay value={forecast.temperature} size="small" showUnit={false} />
+      <div className="u-flex u-flex-column u-items-center u-gap-1">
+        <span className={`u-fs-sm ${isNow ? 'u-font-bold u-text-primary' : 'u-opacity-60'}`} aria-hidden="true">
+          {timeLabel}
+        </span>
+        <div className="u-relative">
+          <WeatherIcon 
+            condition={forecast.condition as any} 
+            size="medium" 
+          />
+          {forecast.precipitation.probability > 0 && (
+            <span 
+              className="u-absolute u-bottom-n1 u-right-n2 u-fs-3xs u-bg-info u-text-white u-px-1 u-rounded-pill u-font-bold" 
+              aria-hidden="true"
+            >
+              {forecast.precipitation.probability}%
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="u-flex u-flex-column u-items-center u-gap-1">
+        <TemperatureDisplay value={forecast.temperature} size="medium" showUnit={false} />
+        <span className="u-fs-3xs u-opacity-50 u-font-medium" aria-hidden="true">
+          Feels {Math.round(forecast.feelsLike)}°
+        </span>
+      </div>
+
+      <div className="u-flex u-flex-column u-items-center u-gap-2 u-mt-1 u-border-t u-pt-2 u-border-surface-border u-w-100">
+        <Tooltip content={windLabel}>
+          <div className="u-flex u-items-center u-gap-1 u-fs-3xs u-opacity-70" aria-hidden="true">
+            <Icon name="Wind" size={12} className="u-text-secondary" />
+            <span>{Math.round(forecast.wind.speed)}</span>
+          </div>
+        </Tooltip>
+        
+        <Tooltip content={humidityLabel}>
+          <div className="u-flex u-items-center u-gap-1 u-fs-3xs u-opacity-70" aria-hidden="true">
+            <Icon name="Drop" size={12} className="u-text-info" />
+            <span>{forecast.humidity}%</span>
+          </div>
+        </Tooltip>
+      </div>
     </div>
   );
 }

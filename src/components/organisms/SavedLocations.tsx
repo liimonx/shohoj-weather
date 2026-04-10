@@ -71,17 +71,18 @@ export function SavedLocations({
             {locations.length === 0 ? (
               <p className="u-fs-sm u-opacity-50 u-text-center u-py-8">No saved locations yet.</p>
             ) : (
-              <List className="u-flex u-flex-column u-gap-2">
+              <List variant="default" className="u-flex u-flex-column u-gap-2">
                 {locations.map((loc) => (
                   <List.Item 
                     key={loc}
-                    className={`u-flex u-items-center u-justify-between u-p-3 u-rounded-lg u-bg-surface-subtle hover:u-bg-primary-subtle u-border u-transition-all ${loc === currentLocation ? 'u-border-solid u-border-primary u-bg-primary-subtle' : 'u-border-secondary-subtle'}`}
                     onClick={() => onSelect(loc)}
+                    className={`u-flex u-items-center u-justify-between u-p-3 u-rounded-lg u-transition-all ${loc === currentLocation ? 'u-border-solid u-border-primary u-bg-primary-subtle' : 'u-bg-surface-subtle u-border-secondary-subtle hover:u-bg-primary-subtle'}`}
                     style={{ cursor: 'pointer' }}
                   >
-                    <span className="u-flex-1 u-text-start u-text-primary u-font-bold">
-                      {loc}
-                    </span>
+                    <div className="u-flex u-items-center u-gap-3 u-flex-1">
+                      <Icon name="MapPin" size={18} className="u-text-primary" />
+                      <span className="u-text-primary u-font-bold">{loc}</span>
+                    </div>
                     <Button 
                       variant="ghost" 
                       size="sm" 
@@ -89,9 +90,10 @@ export function SavedLocations({
                         e.stopPropagation();
                         onRemove(loc);
                       }}
-                      className="u-text-error hover:u-bg-error-subtle"
+                      className="u-text-error hover:u-bg-error-subtle u-p-1"
+                      aria-label={`Remove ${loc} from saved locations`}
                     >
-                      <Icon name="Trash" size={16} />
+                      <Icon name="Trash" size={18} />
                     </Button>
                   </List.Item>
                 ))}

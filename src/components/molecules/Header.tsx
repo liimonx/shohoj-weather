@@ -1,30 +1,28 @@
-import { useState, KeyboardEvent, useRef, useEffect } from 'react';
+import { useState, KeyboardEvent, useRef, useEffect, useCallback } from 'react';
 import { useLocationSearch } from '@hooks/useLocationSearch';
-import { Button, Card, Icon, Navbar, Nav, NavItem } from '@shohojdhara/atomix';
-// Removing Header.css import
+import { Button, Card, Icon, Navbar, Nav, NavItem, Input, Dropdown, ColorModeToggle } from '@shohojdhara/atomix';
+import { useWeatherStore, useSearchQuery } from '@hooks/useWeatherState';
 
 interface HeaderProps {
-  location: string;
-  onLocationChange: (location: string) => void;
   onOpenSidebar: () => void;
 }
 
-export function Header({ location, onLocationChange, onOpenSidebar }: HeaderProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+export function Header({ onOpenSidebar }: HeaderProps) {
+  const { currentLocation, setLocation } = useWeatherStore();
+  const { searchQuery, setSearchQuery } = useSearchQuery();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const { data: locations = [] } = useLocationSearch(searchQuery);
   const searchRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     if (searchQuery.trim()) {
-      onLocationChange(searchQuery.trim());
+      setLocation(searchQuery.trim());
       setIsSearchOpen(false);
       setSearchQuery('');
       setFocusedIndex(-1);
     }
-  };
+  }, [searchQuery, setLocation, setSearchQuery]);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -45,12 +43,12 @@ export function Header({ location, onLocationChange, onOpenSidebar }: HeaderProp
     }
   };
 
-  const handleSelectLocation = (loc: string) => {
-    onLocationChange(loc);
+  const handleSelectLocation = useCallback((loc: string) => {
+    setLocation(loc);
     setIsSearchOpen(false);
     setSearchQuery('');
     setFocusedIndex(-1);
-  };
+  }, [setLocation, setSearchQuery]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -63,12 +61,6 @@ export function Header({ location, onLocationChange, onOpenSidebar }: HeaderProp
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  useEffect(() => {
-    if (isSearchOpen && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isSearchOpen]);
 
   return (
     <Navbar
@@ -84,73 +76,78 @@ export function Header({ location, onLocationChange, onOpenSidebar }: HeaderProp
       <Nav alignment="end" className="u-items-center u-gap-3">
         <NavItem>
           <div className="u-relative" ref={searchRef}>
-            <Button
-              variant="outline"
-              iconName="MapPin"
-              iconPosition="start"
-              className="u-px-4"
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
-              aria-expanded={isSearchOpen}
-              aria-haspopup="listbox"
-              aria-controls="location-search-results"
-              aria-label={`Current location: ${location}. Click to change.`}
-            >
-              <span className="u-none u-inline-md u-ms-1">{location}</span>
-              <Icon name="CaretDown" size={14} className={`u-ms-2 ${isSearchOpen ? 'u-rotate-180' : ''}`} style={{ transition: 'transform 0.2s' }} />
-            </Button>
-
-            {isSearchOpen && (
-              <Card glass className="u-absolute u-z-modal u-p-3 u-mt-2 u-shadow-lg" style={{ right: 0, top: '100%', minWidth: '300px' }}>
-                <div className="u-flex u-gap-2 u-mb-2">
-                  <div className="u-flex-1 u-relative">
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      className="u-w-100 u-p-2 u-rounded u-border u-border-secondary-subtle u-bg-surface u-text-primary u-focus:u-border-primary u-focus:u-shadow-sm"
-                      style={{ color: 'inherit' }}
+            <Dropdown
+              isOpen={isSearchOpen}
+              onOpenChange={setIsSearchOpen}
+              trigger="click"
+              placement="bottom-end"
+              menu={
+                <Card className="u-p-3 u-shadow-lg" style={{ minWidth: '300px' }}>
+                  <div className="u-flex u-gap-2 u-mb-2" onKeyDown={handleKeyDown}>
+                    <Input
+                      className="u-flex-1"
                       placeholder="Search location..."
                       value={searchQuery}
                       onChange={(e) => {
                         setSearchQuery(e.target.value);
                         setFocusedIndex(-1);
                       }}
-                      onKeyDown={handleKeyDown}
+                      autoFocus
                       aria-label="Search for a location"
                       aria-autocomplete="list"
                       aria-controls="location-search-results"
                       aria-activedescendant={focusedIndex >= 0 ? `location-option-${focusedIndex}` : undefined}
                     />
+                    <Button onClick={handleSearch} variant="primary" size="sm" aria-label="Submit search">
+                      <Icon name="MagnifyingGlass" size={16} />
+                    </Button>
                   </div>
-                  <Button onClick={handleSearch} variant="primary" size="sm" aria-label="Submit search">
-                    <Icon name="MagnifyingGlass" size={16} />
-                  </Button>
-                </div>
 
-                {locations.length > 0 && (
-                  <div className="u-flex u-flex-column u-gap-1">
-                    {locations.map((loc, index) => (
-                      <button
-                        key={`${loc.name}-${loc.country}`}
-                        role="option"
-                        id={`location-option-${index}`}
-                        aria-selected={focusedIndex === index}
-                        className={`u-w-100 u-flex u-justify-between u-items-center u-p-3 u-rounded u-border-0 u-text-left hover:u-bg-primary-subtle u-transition-colors ${focusedIndex === index ? 'u-bg-primary u-text-white hover:u-bg-primary-dark' : 'u-bg-surface-subtle u-text-primary'}`}
-                        onClick={() => handleSelectLocation(loc.name)}
-                        tabIndex={-1}
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <div className="u-flex u-flex-column">
-                          <span className="u-font-bold u-text-sm">{loc.name}</span>
-                          <span className="u-fs-xs u-opacity-70">{loc.country}</span>
-                        </div>
-                        <Icon name="MapPin" size={16} className={focusedIndex === index ? 'u-text-white' : 'u-text-primary'} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </Card>
-            )}
+                  {locations.length > 0 && (
+                    <div className="u-flex u-flex-column u-gap-1" id="location-search-results" role="listbox">
+                      {locations.map((loc, index) => (
+                        <button
+                          key={`${loc.name}-${loc.country}`}
+                          role="option"
+                          id={`location-option-${index}`}
+                          aria-selected={focusedIndex === index}
+                          className={`u-w-100 u-flex u-justify-between u-items-center u-p-3 u-rounded u-border-0 u-text-left hover:u-bg-primary-subtle u-transition-colors ${focusedIndex === index ? 'u-bg-primary u-text-white hover:u-bg-primary-dark' : 'u-bg-surface-subtle u-text-primary'}`}
+                          onClick={() => handleSelectLocation(loc.name)}
+                          tabIndex={-1}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <div className="u-flex u-flex-column">
+                            <span className="u-font-bold u-text-sm">{loc.name}</span>
+                            <span className="u-fs-xs u-opacity-70">{loc.country}</span>
+                          </div>
+                          <Icon name="MapPin" size={16} className={focusedIndex === index ? 'u-text-white' : 'u-text-primary'} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              }
+            >
+              <Button
+                variant="outline"
+                iconName="MapPin"
+                iconPosition="start"
+                className="u-px-4"
+                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                aria-expanded={isSearchOpen}
+                aria-haspopup="listbox"
+                aria-controls="location-search-results"
+                aria-label={`Current location: ${currentLocation}. Click to change.`}
+              >
+                <span className="u-none u-inline-md u-ms-1">{currentLocation}</span>
+                <Icon name="CaretDown" size={14} className={`u-ms-2 ${isSearchOpen ? 'u-rotate-180' : ''}`} style={{ transition: 'transform 0.2s' }} />
+              </Button>
+            </Dropdown>
           </div>
+        </NavItem>
+        
+        <NavItem>
+          <ColorModeToggle defaultValue='dark'/>
         </NavItem>
         
         <NavItem>

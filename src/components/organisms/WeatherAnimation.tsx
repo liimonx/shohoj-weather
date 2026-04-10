@@ -52,14 +52,14 @@ export function WeatherAnimation({
   return (
     <div
       className="u-fixed u-z-0"
-      style={{ top: 0, left: 0, width: '100%', height: '200px', pointerEvents: 'none', overflow: 'hidden' }}
+      style={{ top: 0, left: 0, width: '100%', height: '100vh', pointerEvents: 'none', overflow: 'hidden' }}
     >
       {showParticleEffect && (
         <canvas
           ref={particleCanvasRef}
           className="u-absolute u-z-1"
           style={{
-            top: 0, left: 0, width: '100%', height: '200px',
+            top: 0, left: 0, width: '100%', height: '100vh',
             opacity: particleActive ? 1 : 0,
             transition: 'opacity 0.5s ease',
           }}
@@ -71,7 +71,7 @@ export function WeatherAnimation({
           ref={atmosphereCanvasRef}
           className="u-absolute u-z-2"
           style={{
-            top: 0, left: 0, width: '100%', height: '200px',
+            top: 0, left: 0, width: '100%', height: '100vh',
             opacity: atmosphereActive ? 1 : 0,
             transition: 'opacity 0.5s ease',
           }}

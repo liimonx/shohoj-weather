@@ -28,7 +28,7 @@ interface WeatherIconProps {
 const conditionIcons: Record<WeatherCondition, string> = {
   clear: 'Sun',
   sunny: 'Sun',
-  cloudy: 'Clouds',
+  cloudy: 'Cloud',
   'partly-cloudy': 'CloudSun',
   overcast: 'Cloud',
   rain: 'CloudRain',

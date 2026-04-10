@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
-import { useWeatherStore } from '@core/store/weatherStore';
+import { useWeatherStore } from '@hooks/useWeatherState';
 import { useWeatherData } from '@hooks/useWeatherData';
 import { useWeatherSync } from '@hooks/useWeatherSync';
 import { CurrentConditions } from '@components/organisms/CurrentConditions';
@@ -32,32 +32,10 @@ interface HourlyForecast {
   cloudCover: number;
 }
 
-interface WeatherData {
-  current: {
-    location: { name: string; coordinates: { lat: number; lon: number } };
-    temperature: { current: number; feelsLike: number; high: number; low: number; unit: string };
-    condition: string;
-    description: string;
-    humidity: number;
-    wind: { speed: number; direction: string; degrees: number; unit: string };
-    pressure: number;
-    visibility: number;
-    uvIndex: number;
-    cloudCover: number;
-    precipitation: { probability: number; amount: number; type: string };
-    sunrise: string;
-    sunset: string;
-    lastUpdated: string;
-  };
-  hourly: HourlyForecast[];
-  daily: unknown[];
-  alerts: unknown[];
-  location: { name: string; coordinates: { lat: number; lon: number } };
-}
 
 function App() {
-  const { currentLocation, setLocation, unit, setUnit } = useWeatherStore();
-  const { data, isLoading, error, refetch } = useWeatherData(currentLocation);
+  const { currentLocation, setLocation, unit, setUnit, isLoading, error } = useWeatherStore();
+  const { data, refetch } = useWeatherData(currentLocation);
   const [isInitialized, setIsInitialized] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -137,8 +115,7 @@ function App() {
   if (!isInitialized || isLoading) {
     return (
       <div className="u-flex u-flex-column u-items-center u-justify-center u-min-h-100vh">
-        <Loader size="large" />
-        <p className="u-mt-4 u-text-secondary-subtle">Loading weather data...</p>
+        <Loader size="lg" label="Loading weather data..." variant="primary" />
       </div>
     );
   }
@@ -165,17 +142,15 @@ function App() {
         
         <div className="u-relative u-z-1 u-max-w-1200 u-mx-auto u-p-4">
           <Header 
-            location={currentLocation} 
-            onLocationChange={setLocation} 
             onOpenSidebar={() => setIsSidebarOpen(true)}
           />
           
           <main className="u-w-100 u-mt-4">
             <DashboardGrid>
               <CurrentConditions weather={weather} />
-              <ForecastPanel forecasts={weather.hourly} />
+              <ForecastPanel forecasts={weather.hourly} isLoading={isLoading} />
               <AIInsightsPanel insights={insights} />
-              <Suspense fallback={<div className="u-flex u-items-center u-justify-center u-bg-dark u-rounded" style={{ height: '450px' }}><Loader /></div>}>
+              <Suspense fallback={<div className="u-flex u-items-center u-justify-center u-bg-dark u-rounded" style={{ height: '450px' }}><Loader variant="light" label="Loading map..." /></div>}>
                 <WeatherMap 
                   location={weather.current.location.name} 
                   lat={weather.current.location.coordinates.lat} 

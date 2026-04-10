@@ -89,28 +89,28 @@ export function CurrentConditions({ weather }: CurrentConditionsProps) {
         role="list"
         aria-label="Detailed weather conditions"
       >
-        <Card glass className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
+        <Card glass hoverable className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
           <Icon name="Drop" size={24} className="u-text-primary" />
           <div className="u-flex u-flex-column">
             <span className="u-fs-xs u-opacity-70" id="label-humidity">Humidity</span>
             <span className="u-fs-base u-font-bold" aria-labelledby="label-humidity">{weather.current.humidity}%</span>
           </div>
         </Card>
-        <Card glass className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
+        <Card glass hoverable className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
           <Icon name="Wind" size={24} className="u-text-primary" />
           <div className="u-flex u-flex-column">
             <span className="u-fs-xs u-opacity-70" id="label-wind">Wind</span>
             <span className="u-fs-base u-font-bold" aria-labelledby="label-wind">{weather.current.wind.speed} {weather.current.wind.unit}</span>
           </div>
         </Card>
-        <Card glass className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
+        <Card glass hoverable className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
           <Icon name="Sun" size={24} className="u-text-primary" />
           <div className="u-flex u-flex-column">
             <span className="u-fs-xs u-opacity-70" id="label-uv">UV Index</span>
             <span className="u-fs-base u-font-bold" aria-labelledby="label-uv">{weather.current.uvIndex}</span>
           </div>
         </Card>
-        <Card glass className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
+        <Card glass hoverable className="u-flex u-items-center u-gap-3 u-p-4 u-bg-surface-subtle u-border-none" role="region">
           <Icon name="Eye" size={24} className="u-text-primary" />
           <div className="u-flex u-flex-column">
             <span className="u-fs-xs u-opacity-70" id="label-visibility">Visibility</span>
